@@ -1,0 +1,1522 @@
+-- Rovion Executor v2.3 (Enhanced Mobile-Friendly Version with Built-in Scripts)
+-- Put inside StarterGui → LocalScript
+
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "RovionExecutorUI"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Services
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+-- User rank system (add your user IDs here)
+local developers = {
+    [123456789] = true, -- Replace with actual developer user IDs
+    [987654321] = true, -- Add more developer IDs as needed
+}
+
+-- Get user rank
+local function getUserRank()
+    if developers[player.UserId] then
+        return "Developer"
+    else
+        return "Member"
+    end
+end
+
+-- Enhanced persistent executor detection
+local detectedExecutor = nil
+
+local function detectExecutor()
+    -- If already detected, return cached result
+    if detectedExecutor then
+        return detectedExecutor
+    end
+    
+    -- Check for specific executors with multiple detection methods
+    if getgenv().xeno or getgenv().Xeno or (getgenv() and getgenv()["xeno"]) then
+        detectedExecutor = "Xeno"
+    elseif getgenv().solara or getgenv().Solara or (getgenv() and getgenv()["solara"]) then
+        detectedExecutor = "Solara"
+    elseif getgenv().delta or getgenv().Delta or (getgenv() and getgenv()["delta"]) then
+        detectedExecutor = "Delta"
+    elseif KRNL_LOADED or getgenv().KRNL_LOADED or (getgenv() and getgenv()["KRNL_LOADED"]) then
+        detectedExecutor = "KRNL"
+    elseif getgenv().wave or getgenv().Wave or (getgenv() and getgenv()["wave"]) then
+        detectedExecutor = "Wave"
+    elseif getgenv().fluxus or getgenv().Fluxus or (getgenv() and getgenv()["fluxus"]) then
+        detectedExecutor = "Fluxus"
+    elseif getgenv().arceus or getgenv().ArceusX or (getgenv() and getgenv()["arceus"]) then
+        detectedExecutor = "Arceus X"
+    elseif getgenv().bunni or getgenv().Bunni or (getgenv() and getgenv()["bunni"]) then
+        detectedExecutor = "Bunni"
+    elseif syn then
+        detectedExecutor = "Synapse X"
+    elseif getgenv then
+        detectedExecutor = "Generic"
+    else
+        detectedExecutor = "Unknown"
+    end
+    
+    return detectedExecutor
+end
+
+-- Built-in Scripts Database
+local builtInScripts = {
+    {
+        name = "Infinite Jump",
+        description = "Allows you to jump infinitely in any game",
+        category = "Utilities",
+        image = "rbxassetid://7733779610",
+        code = [[
+-- Infinite Jump Script
+local player = game.Players.LocalPlayer
+local humanoid = player.Character and player.Character:FindFirstChild("Humanoid")
+
+if humanoid then
+    game:GetService("UserInputService").JumpRequest:Connect(function()
+        humanoid:ChangeState("Jumping")
+    end)
+    print("Infinite Jump enabled!")
+else
+    warn("Character or Humanoid not found!")
+end
+]]
+    },
+    {
+        name = "Walkspeed Changer",
+        description = "Changes your walking speed (Default: 50)",
+        category = "Utilities",
+        image = "rbxassetid://7733779610",
+        code = [[
+-- Walkspeed Changer
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+local newSpeed = 50 -- Change this value
+humanoid.WalkSpeed = newSpeed
+print("Walkspeed set to: " .. newSpeed)
+]]
+    },
+    {
+        name = "Fly Script",
+        description = "Simple fly script with E to toggle",
+        category = "Movement",
+        image = "rbxassetid://7733779610",
+        code = [[
+-- Simple Fly Script
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local flying = false
+local bodyVelocity
+local bodyAngularVelocity
+
+local function startFlying()
+    local character = player.Character
+    if not character or not character:FindFirstChild("HumanoidRootPart") then return end
+    
+    local rootPart = character.HumanoidRootPart
+    
+    bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(4000, 4000, 4000)
+    bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+    bodyVelocity.Parent = rootPart
+    
+    flying = true
+    print("Flying enabled! Press E to toggle.")
+end
+
+local function stopFlying()
+    if bodyVelocity then
+        bodyVelocity:Destroy()
+        bodyVelocity = nil
+    end
+    flying = false
+    print("Flying disabled!")
+end
+
+mouse.KeyDown:Connect(function(key)
+    if key:lower() == "e" then
+        if flying then
+            stopFlying()
+        else
+            startFlying()
+        end
+    end
+end)
+]]
+    },
+    {
+        name = "ESP Players",
+        description = "Highlights all players through walls",
+        category = "Visual",
+        image = "rbxassetid://7733779610",
+        code = [[
+-- Player ESP Script
+local players = game:GetService("Players")
+local localPlayer = players.LocalPlayer
+
+local function createESP(player)
+    if player == localPlayer then return end
+    
+    local function addESP(character)
+        if not character or character:FindFirstChild("ESP_Added") then return end
+        
+        local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+        if not humanoidRootPart then return end
+        
+        local billboardGui = Instance.new("BillboardGui")
+        billboardGui.Name = "ESP_GUI"
+        billboardGui.Size = UDim2.new(0, 100, 0, 50)
+        billboardGui.StudsOffset = Vector3.new(0, 2, 0)
+        billboardGui.Parent = humanoidRootPart
+        
+        local nameLabel = Instance.new("TextLabel")
+        nameLabel.Size = UDim2.new(1, 0, 1, 0)
+        nameLabel.BackgroundTransparency = 1
+        nameLabel.Text = player.Name
+        nameLabel.TextColor3 = Color3.new(1, 1, 1)
+        nameLabel.TextScaled = true
+        nameLabel.Font = Enum.Font.GothamBold
+        nameLabel.Parent = billboardGui
+        
+        local espMarker = Instance.new("BoolValue")
+        espMarker.Name = "ESP_Added"
+        espMarker.Parent = character
+        
+        print("ESP added for: " .. player.Name)
+    end
+    
+    if player.Character then
+        addESP(player.Character)
+    end
+    
+    player.CharacterAdded:Connect(addESP)
+end
+
+for _, player in pairs(players:GetPlayers()) do
+    createESP(player)
+end
+
+players.PlayerAdded:Connect(createESP)
+print("Player ESP enabled!")
+]]
+    },
+    {
+        name = "Auto Clicker",
+        description = "Automatically clicks at your mouse position",
+        category = "Automation",
+        image = "rbxassetid://7733779610",
+        code = [[
+-- Auto Clicker Script
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local autoClicking = false
+local connection
+
+local function startAutoClick()
+    autoClicking = true
+    connection = game:GetService("RunService").Heartbeat:Connect(function()
+        if autoClicking then
+            mouse1click()
+        end
+    end)
+    print("Auto clicker started! Press F to toggle.")
+end
+
+local function stopAutoClick()
+    autoClicking = false
+    if connection then
+        connection:Disconnect()
+        connection = nil
+    end
+    print("Auto clicker stopped!")
+end
+
+mouse.KeyDown:Connect(function(key)
+    if key:lower() == "f" then
+        if autoClicking then
+            stopAutoClick()
+        else
+            startAutoClick()
+        end
+    end
+end)
+]]
+    },
+    {
+        name = "Noclip",
+        description = "Walk through walls (Hold N to activate)",
+        category = "Movement",
+        image = "rbxassetid://7733779610",
+        code = [[
+-- Noclip Script
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local noclipping = false
+local connection
+
+local function noclip()
+    for _, part in pairs(player.Character:GetChildren()) do
+        if part:IsA("BasePart") and part.CanCollide then
+            part.CanCollide = false
+        end
+    end
+end
+
+mouse.KeyDown:Connect(function(key)
+    if key:lower() == "n" then
+        noclipping = true
+        connection = game:GetService("RunService").Stepped:Connect(noclip)
+        print("Noclip enabled! Hold N to keep active.")
+    end
+end)
+
+mouse.KeyUp:Connect(function(key)
+    if key:lower() == "n" then
+        noclipping = false
+        if connection then
+            connection:Disconnect()
+        end
+        for _, part in pairs(player.Character:GetChildren()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+        print("Noclip disabled!")
+    end
+end)
+]]
+    }
+}
+
+-- Settings
+local settings = {
+    theme = "Gray", -- Default theme
+    backgroundId = "" -- Custom background asset ID
+}
+
+-- Persistent storage key (unique per user)
+local STORAGE_KEY = "RovionExecutor_Scripts_" .. player.UserId
+local SETTINGS_KEY = "RovionExecutor_Settings_" .. player.UserId
+
+-- Color themes
+local themes = {
+    Gray = {
+        main = Color3.fromRGB(20, 20, 20),
+        secondary = Color3.fromRGB(15, 15, 15),
+        button = Color3.fromRGB(40, 40, 40),
+        accent = Color3.fromRGB(60, 60, 60),
+        sidebar = Color3.fromRGB(25, 25, 25)
+    },
+    Red = {
+        main = Color3.fromRGB(30, 10, 10),
+        secondary = Color3.fromRGB(40, 15, 15),
+        button = Color3.fromRGB(60, 20, 20),
+        accent = Color3.fromRGB(80, 25, 25),
+        sidebar = Color3.fromRGB(35, 12, 12)
+    },
+    Blue = {
+        main = Color3.fromRGB(10, 20, 30),
+        secondary = Color3.fromRGB(15, 25, 40),
+        button = Color3.fromRGB(20, 30, 60),
+        accent = Color3.fromRGB(25, 35, 80),
+        sidebar = Color3.fromRGB(12, 22, 35)
+    }
+}
+
+-- Fixed Activation Button (ImageButton with proper click handling)
+local activateBtn = Instance.new("ImageButton")
+activateBtn.Size = UDim2.new(0, 60, 0, 60)
+activateBtn.Position = UDim2.new(0, 5, 0, 5)
+activateBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+activateBtn.Image = "rbxassetid://99224451763710"
+activateBtn.BorderSizePixel = 0
+activateBtn.Active = true
+activateBtn.Draggable = true
+activateBtn.Parent = gui
+
+-- Make activate button a perfect circle
+local corner1 = Instance.new("UICorner")
+corner1.CornerRadius = UDim.new(0.5, 0)
+corner1.Parent = activateBtn
+
+-- Add blue glow effect
+local glowStroke = Instance.new("UIStroke")
+glowStroke.Color = Color3.fromRGB(0, 150, 255)
+glowStroke.Thickness = 3
+glowStroke.Transparency = 0.3
+glowStroke.Parent = activateBtn
+
+-- Main Frame (Resized to accommodate sidebar)
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 550, 0, 300)
+frame.Position = UDim2.new(0.5, -275, 0.5, -150)
+frame.BackgroundColor3 = themes[settings.theme].main
+frame.BorderSizePixel = 0
+frame.Visible = false
+frame.Parent = gui
+
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 8)
+frameCorner.Parent = frame
+
+-- Background Image Frame
+local backgroundImage = Instance.new("ImageLabel")
+backgroundImage.Size = UDim2.new(1, 0, 1, 0)
+backgroundImage.Position = UDim2.new(0, 0, 0, 0)
+backgroundImage.BackgroundTransparency = 1
+backgroundImage.ImageTransparency = 0.8
+backgroundImage.ScaleType = Enum.ScaleType.Crop
+backgroundImage.Image = ""
+backgroundImage.Parent = frame
+
+local backgroundCorner = Instance.new("UICorner")
+backgroundCorner.CornerRadius = UDim.new(0, 8)
+backgroundCorner.Parent = backgroundImage
+
+-- Sidebar Frame
+local sidebar = Instance.new("Frame")
+sidebar.Size = UDim2.new(0, 80, 1, 0)
+sidebar.Position = UDim2.new(0, 0, 0, 0)
+sidebar.BackgroundColor3 = themes[settings.theme].sidebar
+sidebar.BorderSizePixel = 0
+sidebar.Parent = frame
+
+local sidebarCorner = Instance.new("UICorner")
+sidebarCorner.CornerRadius = UDim.new(0, 8)
+sidebarCorner.Parent = sidebar
+
+-- Fix corner clipping on right side of sidebar
+local sidebarFix = Instance.new("Frame")
+sidebarFix.Size = UDim2.new(0, 8, 1, 0)
+sidebarFix.Position = UDim2.new(1, -8, 0, 0)
+sidebarFix.BackgroundColor3 = themes[settings.theme].sidebar
+sidebarFix.BorderSizePixel = 0
+sidebarFix.Parent = sidebar
+
+-- Main Content Area (next to sidebar)
+local contentArea = Instance.new("Frame")
+contentArea.Size = UDim2.new(1, -80, 1, 0)
+contentArea.Position = UDim2.new(0, 80, 0, 0)
+contentArea.BackgroundTransparency = 1
+contentArea.Parent = frame
+
+-- Title Bar (in content area)
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 30)
+titleBar.BackgroundColor3 = themes[settings.theme].secondary
+titleBar.BorderSizePixel = 0
+titleBar.Parent = contentArea
+
+local titleCorner = Instance.new("UICorner")
+titleCorner.CornerRadius = UDim.new(0, 8)
+titleCorner.Parent = titleBar
+
+-- Fix corner clipping
+local titleFix = Instance.new("Frame")
+titleFix.Size = UDim2.new(1, 0, 0, 8)
+titleFix.Position = UDim2.new(0, 0, 1, -8)
+titleFix.BackgroundColor3 = themes[settings.theme].secondary
+titleFix.BorderSizePixel = 0
+titleFix.Parent = titleBar
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -80, 1, 0)
+title.Position = UDim2.new(0, 5, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Samurai executor"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.TextSize = 14
+title.Parent = titleBar
+
+-- Close Button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 25, 0, 20)
+closeBtn.Position = UDim2.new(1, -30, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.Text = "×"
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 14
+closeBtn.Parent = titleBar
+
+local closeBtnCorner = Instance.new("UICorner")
+closeBtnCorner.CornerRadius = UDim.new(0, 3)
+closeBtnCorner.Parent = closeBtn
+
+-- Settings Button
+local settingsBtn = Instance.new("TextButton")
+settingsBtn.Size = UDim2.new(0, 25, 0, 20)
+settingsBtn.Position = UDim2.new(1, -60, 0, 5)
+settingsBtn.BackgroundColor3 = themes[settings.theme].button
+settingsBtn.Text = "⚙"
+settingsBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+settingsBtn.Font = Enum.Font.GothamBold
+settingsBtn.TextSize = 12
+settingsBtn.Parent = titleBar
+
+local settingsBtnCorner = Instance.new("UICorner")
+settingsBtnCorner.CornerRadius = UDim.new(0, 3)
+settingsBtnCorner.Parent = settingsBtn
+
+-- Status indicator with executor and rank
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(0, 150, 0, 15)
+statusLabel.Position = UDim2.new(1, -220, 0, 8)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "Ready | " .. detectExecutor() .. " | " .. getUserRank()
+statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 8
+statusLabel.TextXAlignment = Enum.TextXAlignment.Right
+statusLabel.Parent = titleBar
+
+-- Function to update status with persistent executor name
+local function updateStatus(message)
+    local executor = detectExecutor()
+    local rank = getUserRank()
+    statusLabel.Text = message .. " | " .. executor .. " | " .. rank
+end
+
+-- Script Box (in content area)
+local scriptFrame = Instance.new("ScrollingFrame")
+scriptFrame.Size = UDim2.new(1, -20, 1, -90)
+scriptFrame.Position = UDim2.new(0, 10, 0, 35)
+scriptFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+scriptFrame.BorderSizePixel = 0
+scriptFrame.ScrollBarThickness = 8
+scriptFrame.Parent = contentArea
+
+local scriptFrameCorner = Instance.new("UICorner")
+scriptFrameCorner.CornerRadius = UDim.new(0, 5)
+scriptFrameCorner.Parent = scriptFrame
+
+local scriptBox = Instance.new("TextBox")
+scriptBox.Size = UDim2.new(1, -10, 1, 0)
+scriptBox.Position = UDim2.new(0, 5, 0, 0)
+scriptBox.BackgroundTransparency = 1
+scriptBox.TextColor3 = Color3.fromRGB(0, 255, 0)
+scriptBox.Font = Enum.Font.Code
+scriptBox.TextSize = 12
+scriptBox.MultiLine = true
+scriptBox.Text = "-- Rovion Executor Mobile!\nprint(\"Hello World!\")"
+scriptBox.ClearTextOnFocus = false
+scriptBox.TextXAlignment = Enum.TextXAlignment.Left
+scriptBox.TextYAlignment = Enum.TextYAlignment.Top
+scriptBox.Parent = scriptFrame
+
+scriptBox.Changed:Connect(function()
+	scriptBox.Size = UDim2.new(1, -10, 0, math.max(scriptBox.TextBounds.Y + 20, scriptFrame.AbsoluteSize.Y))
+	scriptFrame.CanvasSize = UDim2.new(0, 0, 0, scriptBox.TextBounds.Y + 40)
+end)
+
+-- Bottom buttons (Run and Clear) in content area
+local bottomFrame = Instance.new("Frame")
+bottomFrame.Size = UDim2.new(1, -20, 0, 45)
+bottomFrame.Position = UDim2.new(0, 10, 1, -55)
+bottomFrame.BackgroundTransparency = 1
+bottomFrame.Parent = contentArea
+
+local runBtn = Instance.new("TextButton")
+runBtn.Size = UDim2.new(0.48, 0, 1, 0)
+runBtn.Position = UDim2.new(0, 0, 0, 0)
+runBtn.BackgroundColor3 = themes[settings.theme].button
+runBtn.Text = "▶ Run"
+runBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+runBtn.Font = Enum.Font.GothamBold
+runBtn.TextSize = 12
+runBtn.Parent = bottomFrame
+
+local runBtnCorner = Instance.new("UICorner")
+runBtnCorner.CornerRadius = UDim.new(0, 5)
+runBtnCorner.Parent = runBtn
+
+local clearBtn = Instance.new("TextButton")
+clearBtn.Size = UDim2.new(0.48, 0, 1, 0)
+clearBtn.Position = UDim2.new(0.52, 0, 0, 0)
+clearBtn.BackgroundColor3 = themes[settings.theme].button
+clearBtn.Text = "🗑 Clear"
+clearBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+clearBtn.Font = Enum.Font.GothamBold
+clearBtn.TextSize = 12
+clearBtn.Parent = bottomFrame
+
+local clearBtnCorner = Instance.new("UICorner")
+clearBtnCorner.CornerRadius = UDim.new(0, 5)
+clearBtnCorner.Parent = clearBtn
+
+-- Sidebar Buttons
+local function createSidebarButton(text, icon, yPos)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -10, 0, 35)
+    btn.Position = UDim2.new(0, 5, 0, yPos)
+    btn.BackgroundColor3 = themes[settings.theme].button
+    btn.Text = icon .. "\n" .. text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 8
+    btn.Parent = sidebar
+    
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0, 5)
+    btnCorner.Parent = btn
+    
+    return btn
+end
+
+local scriptsBtn = createSidebarButton("Scripts", "📜", 10)
+local builtInBtn = createSidebarButton("Built-in", "📦", 50)
+local saveBtn = createSidebarButton("Save", "💾", 90)
+local discordBtn = createSidebarButton("Discord", "💬", 130)
+local attachBtn = createSidebarButton("Attach", "📎", 170)
+
+-- Make Discord button stand out
+discordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+builtInBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+
+-- Built-in Scripts Window
+local builtInFrame = Instance.new("Frame")
+builtInFrame.Size = UDim2.new(0, 600, 0, 400)
+builtInFrame.Position = UDim2.new(0.5, -300, 0.5, -200)
+builtInFrame.BackgroundColor3 = themes[settings.theme].main
+builtInFrame.BorderSizePixel = 0
+builtInFrame.Visible = false
+builtInFrame.Parent = gui
+
+local builtInFrameCorner = Instance.new("UICorner")
+builtInFrameCorner.CornerRadius = UDim.new(0, 8)
+builtInFrameCorner.Parent = builtInFrame
+
+local builtInTitle = Instance.new("TextLabel")
+builtInTitle.Size = UDim2.new(1, 0, 0, 35)
+builtInTitle.BackgroundColor3 = themes[settings.theme].secondary
+builtInTitle.BorderSizePixel = 0
+builtInTitle.Text = "📦 Built-in Scripts"
+builtInTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+builtInTitle.Font = Enum.Font.GothamBold
+builtInTitle.TextSize = 14
+builtInTitle.Parent = builtInFrame
+
+local builtInTitleCorner = Instance.new("UICorner")
+builtInTitleCorner.CornerRadius = UDim.new(0, 8)
+builtInTitleCorner.Parent = builtInTitle
+
+-- Close button for built-in window
+local builtInCloseBtn = Instance.new("TextButton")
+builtInCloseBtn.Size = UDim2.new(0, 25, 0, 20)
+builtInCloseBtn.Position = UDim2.new(1, -30, 0, 8)
+builtInCloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+builtInCloseBtn.Text = "×"
+builtInCloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+builtInCloseBtn.Font = Enum.Font.GothamBold
+builtInCloseBtn.TextSize = 12
+builtInCloseBtn.Parent = builtInTitle
+
+local builtInCloseBtnCorner = Instance.new("UICorner")
+builtInCloseBtnCorner.CornerRadius = UDim.new(0, 3)
+builtInCloseBtnCorner.Parent = builtInCloseBtn
+
+-- Search bar
+local searchFrame = Instance.new("Frame")
+searchFrame.Size = UDim2.new(1, -20, 0, 35)
+searchFrame.Position = UDim2.new(0, 10, 0, 45)
+searchFrame.BackgroundTransparency = 1
+searchFrame.Parent = builtInFrame
+
+local searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(1, 0, 1, 0)
+searchBox.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+searchBox.Text = ""
+searchBox.PlaceholderText = "Search scripts..."
+searchBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+searchBox.Font = Enum.Font.Gotham
+searchBox.TextSize = 12
+searchBox.Parent = searchFrame
+
+local searchBoxCorner = Instance.new("UICorner")
+searchBoxCorner.CornerRadius = UDim.new(0, 5)
+searchBoxCorner.Parent = searchBox
+
+-- Scripts list
+local builtInList = Instance.new("ScrollingFrame")
+builtInList.Size = UDim2.new(1, -20, 1, -90)
+builtInList.Position = UDim2.new(0, 10, 0, 90)
+builtInList.BackgroundTransparency = 1
+builtInList.ScrollBarThickness = 8
+builtInList.Parent = builtInFrame
+
+-- Function to create script card
+local function createScriptCard(script, yPos)
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(1, -10, 0, 80)
+    card.Position = UDim2.new(0, 5, 0, yPos)
+    card.BackgroundColor3 = themes[settings.theme].button
+    card.Parent = builtInList
+    
+    local cardCorner = Instance.new("UICorner")
+    cardCorner.CornerRadius = UDim.new(0, 6)
+    cardCorner.Parent = card
+    
+    -- Script image
+    local scriptImage = Instance.new("ImageLabel")
+    scriptImage.Size = UDim2.new(0, 60, 0, 60)
+    scriptImage.Position = UDim2.new(0, 10, 0, 10)
+    scriptImage.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    scriptImage.Image = script.image
+    scriptImage.Parent = card
+    
+    local imageCorner = Instance.new("UICorner")
+    imageCorner.CornerRadius = UDim.new(0, 4)
+    imageCorner.Parent = scriptImage
+    
+    -- Script name
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(0, 200, 0, 20)
+    nameLabel.Position = UDim2.new(0, 80, 0, 10)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = script.name
+    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextSize = 12
+    nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+    nameLabel.Parent = card
+    
+    -- Script description
+    local descLabel = Instance.new("TextLabel")
+    descLabel.Size = UDim2.new(0, 200, 0, 15)
+    descLabel.Position = UDim2.new(0, 80, 0, 30)
+    descLabel.BackgroundTransparency = 1
+    descLabel.Text = script.description
+    descLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.TextSize = 10
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    descLabel.Parent = card
+    
+    -- Category label
+    local categoryLabel = Instance.new("TextLabel")
+    categoryLabel.Size = UDim2.new(0, 80, 0, 15)
+    categoryLabel.Position = UDim2.new(0, 80, 0, 50)
+    categoryLabel.BackgroundColor3 = Color3.fromRGB(50, 100, 200)
+    categoryLabel.Text = script.category
+    categoryLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    categoryLabel.Font = Enum.Font.Gotham
+    categoryLabel.TextSize = 8
+    categoryLabel.Parent = card
+    
+    local categoryCorner = Instance.new("UICorner")
+    categoryCorner.CornerRadius = UDim.new(0, 3)
+    categoryCorner.Parent = categoryLabel
+    
+    -- Load button
+    local loadBtn = Instance.new("TextButton")
+    loadBtn.Size = UDim2.new(0, 60, 0, 25)
+    loadBtn.Position = UDim2.new(1, -70, 0, 10)
+    loadBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+    loadBtn.Text = "Load"
+    loadBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    loadBtn.Font = Enum.Font.GothamBold
+    loadBtn.TextSize = 10
+    loadBtn.Parent = card
+    
+    local loadBtnCorner = Instance.new("UICorner")
+    loadBtnCorner.CornerRadius = UDim.new(0, 4)
+    loadBtnCorner.Parent = loadBtn
+    
+    -- Execute button
+    local execBtn = Instance.new("TextButton")
+    execBtn.Size = UDim2.new(0, 60, 0, 25)
+    execBtn.Position = UDim2.new(1, -70, 0, 40)
+    execBtn.BackgroundColor3 = Color3.fromRGB(200, 100, 0)
+    execBtn.Text = "Execute"
+    execBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    execBtn.Font = Enum.Font.GothamBold
+    execBtn.TextSize = 10
+    execBtn.Parent = card
+    
+    local execBtnCorner = Instance.new("UICorner")
+    execBtnCorner.CornerRadius = UDim.new(0, 4)
+    execBtnCorner.Parent = execBtn
+    
+    -- Button connections
+    loadBtn.MouseButton1Click:Connect(function()
+        scriptBox.Text = script.code
+        builtInFrame.Visible = false
+        updateStatus("Script Loaded!")
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        print("Loaded script: " .. script.name)
+        spawn(function()
+            wait(2)
+            updateStatus("Ready")
+        end)
+    end)
+    
+    execBtn.MouseButton1Click:Connect(function()
+        executeScript(script.code)
+        builtInFrame.Visible = false
+    end)
+    
+    return card
+end
+
+-- Function to update built-in scripts list
+local function updateBuiltInScriptsList(searchTerm)
+    builtInList:ClearAllChildren()
+    
+    local yPosition = 0
+    for _, script in ipairs(builtInScripts) do
+        local shouldShow = true
+        
+        if searchTerm and searchTerm ~= "" then
+            local term = searchTerm:lower()
+            shouldShow = script.name:lower():find(term) or 
+                        script.description:lower():find(term) or 
+                        script.category:lower():find(term)
+        end
+        
+        if shouldShow then
+            createScriptCard(script, yPosition)
+            yPosition = yPosition + 85
+        end
+    end
+    
+    builtInList.CanvasSize = UDim2.new(0, 0, 0, yPosition)
+end
+
+-- Search functionality
+searchBox.Changed:Connect(function()
+    if searchBox.Text then
+        updateBuiltInScriptsList(searchBox.Text)
+    end
+end)
+
+-- Saved Scripts with persistent storage
+local savedScripts = {}
+
+-- Function to save scripts and settings persistently
+local function saveScriptsPermanently()
+    pcall(function()
+        local scriptsData = HttpService:JSONEncode(savedScripts)
+        writefile(STORAGE_KEY .. ".json", scriptsData)
+    end)
+end
+
+local function saveSettings()
+    pcall(function()
+        local settingsData = HttpService:JSONEncode(settings)
+        writefile(SETTINGS_KEY .. ".json", settingsData)
+    end)
+end
+
+-- Function to load saved scripts and settings from file
+local function loadSavedScripts()
+    pcall(function()
+        if isfile(STORAGE_KEY .. ".json") then
+            local scriptsData = readfile(STORAGE_KEY .. ".json")
+            savedScripts = HttpService:JSONDecode(scriptsData)
+        end
+    end)
+end
+
+local function loadSettings()
+    pcall(function()
+        if isfile(SETTINGS_KEY .. ".json") then
+            local settingsData = readfile(SETTINGS_KEY .. ".json")
+            settings = HttpService:JSONDecode(settingsData)
+        end
+    end)
+end
+
+-- Settings Window (Enhanced with background option)
+local settingsFrame = Instance.new("Frame")
+settingsFrame.Size = UDim2.new(0, 300, 0, 280)
+settingsFrame.Position = UDim2.new(0.5, -150, 0.5, -140)
+settingsFrame.BackgroundColor3 = themes[settings.theme].main
+settingsFrame.BorderSizePixel = 0
+settingsFrame.Visible = false
+settingsFrame.Parent = gui
+
+local settingsFrameCorner = Instance.new("UICorner")
+settingsFrameCorner.CornerRadius = UDim.new(0, 8)
+settingsFrameCorner.Parent = settingsFrame
+
+local settingsTitle = Instance.new("TextLabel")
+settingsTitle.Size = UDim2.new(1, 0, 0, 35)
+settingsTitle.BackgroundColor3 = themes[settings.theme].secondary
+settingsTitle.BorderSizePixel = 0
+settingsTitle.Text = "⚙ Settings"
+settingsTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+settingsTitle.Font = Enum.Font.GothamBold
+settingsTitle.TextSize = 14
+settingsTitle.Parent = settingsFrame
+
+local settingsTitleCorner = Instance.new("UICorner")
+settingsTitleCorner.CornerRadius = UDim.new(0, 8)
+settingsTitleCorner.Parent = settingsTitle
+
+-- Theme selection
+local themeLabel = Instance.new("TextLabel")
+themeLabel.Size = UDim2.new(1, -20, 0, 25)
+themeLabel.Position = UDim2.new(0, 10, 0, 50)
+themeLabel.BackgroundTransparency = 1
+themeLabel.Text = "Theme:"
+themeLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+themeLabel.Font = Enum.Font.Gotham
+themeLabel.TextSize = 12
+themeLabel.TextXAlignment = Enum.TextXAlignment.Left
+themeLabel.Parent = settingsFrame
+
+local function createThemeButton(themeName, xPos)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 65, 0, 30)
+    btn.Position = UDim2.new(0, xPos, 0, 80)
+    btn.BackgroundColor3 = themes[themeName].button
+    btn.Text = themeName
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 11
+    btn.Parent = settingsFrame
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 4)
+    corner.Parent = btn
+    
+    return btn
+end
+
+local grayBtn = createThemeButton("Gray", 20)
+local redBtn = createThemeButton("Red", 95)
+local blueBtn = createThemeButton("Blue", 170)
+
+-- Background customization
+local backgroundLabel = Instance.new("TextLabel")
+backgroundLabel.Size = UDim2.new(1, -20, 0, 25)
+backgroundLabel.Position = UDim2.new(0, 10, 0, 130)
+backgroundLabel.BackgroundTransparency = 1
+backgroundLabel.Text = "Background (rbxassetid://):"
+backgroundLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+backgroundLabel.Font = Enum.Font.Gotham
+backgroundLabel.TextSize = 12
+backgroundLabel.TextXAlignment = Enum.TextXAlignment.Left
+backgroundLabel.Parent = settingsFrame
+
+local backgroundBox = Instance.new("TextBox")
+backgroundBox.Size = UDim2.new(1, -80, 0, 30)
+backgroundBox.Position = UDim2.new(0, 10, 0, 160)
+backgroundBox.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+backgroundBox.Text = settings.backgroundId
+backgroundBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+backgroundBox.Font = Enum.Font.Gotham
+backgroundBox.TextSize = 11
+backgroundBox.PlaceholderText = "Enter asset ID..."
+backgroundBox.Parent = settingsFrame
+
+local backgroundBoxCorner = Instance.new("UICorner")
+backgroundBoxCorner.CornerRadius = UDim.new(0, 4)
+backgroundBoxCorner.Parent = backgroundBox
+
+local applyBgBtn = Instance.new("TextButton")
+applyBgBtn.Size = UDim2.new(0, 60, 0, 30)
+applyBgBtn.Position = UDim2.new(1, -70, 0, 160)
+applyBgBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+applyBgBtn.Text = "Apply"
+applyBgBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+applyBgBtn.Font = Enum.Font.GothamBold
+applyBgBtn.TextSize = 11
+applyBgBtn.Parent = settingsFrame
+
+local applyBgBtnCorner = Instance.new("UICorner")
+applyBgBtnCorner.CornerRadius = UDim.new(0, 4)
+applyBgBtnCorner.Parent = applyBgBtn
+
+local clearBgBtn = Instance.new("TextButton")
+clearBgBtn.Size = UDim2.new(0, 100, 0, 25)
+clearBgBtn.Position = UDim2.new(0, 10, 0, 200)
+clearBgBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+clearBgBtn.Text = "Clear Background"
+clearBgBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+clearBgBtn.Font = Enum.Font.Gotham
+clearBgBtn.TextSize = 10
+clearBgBtn.Parent = settingsFrame
+
+local clearBgBtnCorner = Instance.new("UICorner")
+clearBgBtnCorner.CornerRadius = UDim.new(0, 4)
+clearBgBtnCorner.Parent = clearBgBtn
+
+-- Scripts Window
+local scriptsFrame = Instance.new("Frame")
+scriptsFrame.Size = UDim2.new(0, 350, 0, 300)
+scriptsFrame.Position = UDim2.new(0.5, -175, 0.5, -150)
+scriptsFrame.BackgroundColor3 = themes[settings.theme].main
+scriptsFrame.BorderSizePixel = 0
+scriptsFrame.Visible = false
+scriptsFrame.Parent = gui
+
+local scriptsFrameCorner = Instance.new("UICorner")
+scriptsFrameCorner.CornerRadius = UDim.new(0, 8)
+scriptsFrameCorner.Parent = scriptsFrame
+
+local scriptsTitle = Instance.new("TextLabel")
+scriptsTitle.Size = UDim2.new(1, 0, 0, 35)
+scriptsTitle.BackgroundColor3 = themes[settings.theme].secondary
+scriptsTitle.BorderSizePixel = 0
+scriptsTitle.Text = "📜 Saved Scripts"
+scriptsTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+scriptsTitle.Font = Enum.Font.GothamBold
+scriptsTitle.TextSize = 14
+scriptsTitle.Parent = scriptsFrame
+
+local scriptsTitleCorner = Instance.new("UICorner")
+scriptsTitleCorner.CornerRadius = UDim.new(0, 8)
+scriptsTitleCorner.Parent = scriptsTitle
+
+local scriptsCloseBtn = Instance.new("TextButton")
+scriptsCloseBtn.Size = UDim2.new(0, 25, 0, 20)
+scriptsCloseBtn.Position = UDim2.new(1, -30, 0, 8)
+scriptsCloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+scriptsCloseBtn.Text = "×"
+scriptsCloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+scriptsCloseBtn.Font = Enum.Font.GothamBold
+scriptsCloseBtn.TextSize = 12
+scriptsCloseBtn.Parent = scriptsTitle
+
+local scriptsCloseBtnCorner = Instance.new("UICorner")
+scriptsCloseBtnCorner.CornerRadius = UDim.new(0, 3)
+scriptsCloseBtnCorner.Parent = scriptsCloseBtn
+
+local savedList = Instance.new("ScrollingFrame")
+savedList.Size = UDim2.new(1, -20, 1, -50)
+savedList.Position = UDim2.new(0, 10, 0, 40)
+savedList.BackgroundTransparency = 1
+savedList.ScrollBarThickness = 8
+savedList.Parent = scriptsFrame
+
+-- Continue with the rest of the functions and connections...
+
+-- Function to update theme
+local function updateTheme(newTheme)
+    settings.theme = newTheme
+    saveSettings()
+    local theme = themes[newTheme]
+    
+    frame.BackgroundColor3 = theme.main
+    sidebar.BackgroundColor3 = theme.sidebar
+    sidebarFix.BackgroundColor3 = theme.sidebar
+    titleBar.BackgroundColor3 = theme.secondary
+    titleFix.BackgroundColor3 = theme.secondary
+    settingsBtn.BackgroundColor3 = theme.button
+    settingsFrame.BackgroundColor3 = theme.main
+    settingsTitle.BackgroundColor3 = theme.secondary
+    scriptsFrame.BackgroundColor3 = theme.main
+    scriptsTitle.BackgroundColor3 = theme.secondary
+    builtInFrame.BackgroundColor3 = theme.main
+    builtInTitle.BackgroundColor3 = theme.secondary
+    
+    -- Update sidebar buttons (except Discord and Built-in)
+    for _, btn in pairs({runBtn, clearBtn, attachBtn, saveBtn, scriptsBtn}) do
+        btn.BackgroundColor3 = theme.button
+    end
+end
+
+-- Function to update background
+local function updateBackground()
+    if settings.backgroundId and settings.backgroundId ~= "" then
+        backgroundImage.Image = "rbxassetid://" .. settings.backgroundId
+    else
+        backgroundImage.Image = ""
+    end
+end
+
+-- Enhanced script execution
+local function executeScript(code)
+    updateStatus("Running...")
+    statusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    
+    spawn(function()
+        local success, result = pcall(function()
+            local env = getfenv()
+            
+            if not env.loadstring then
+                env.loadstring = function(source, chunkname)
+                    return load(source, chunkname, "t", env)
+                end
+            end
+            
+            if not env.getrenv then
+                env.getrenv = function()
+                    return getfenv()
+                end
+            end
+            
+            if not env.getgenv then
+                env.getgenv = function()
+                    return _G
+                end
+            end
+            
+            local func, err = loadstring(code)
+            
+            if not func then
+                func, err = load(code, "Rovion_Script", "t", env)
+            end
+            
+            if not func then
+                func, err = loadstring("return function() " .. code .. " end")
+                if func then
+                    func = func()
+                end
+            end
+            
+            if func then
+                setfenv(func, env)
+                return func()
+            else
+                error("Loadstring Error: " .. tostring(err))
+            end
+        end)
+        
+        if success then
+            updateStatus("Success!")
+            statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+            print("Rovion Executor: Script executed successfully!")
+            if result then
+                print("Result:", result)
+            end
+        else
+            updateStatus("Error!")
+            statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+            warn("Rovion Executor Error:", result)
+        end
+        
+        wait(3)
+        updateStatus("Ready")
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    end)
+end
+
+-- Function to update saved scripts list
+local function updateSavedScriptsList()
+    savedList:ClearAllChildren()
+    
+    for i, scriptData in ipairs(savedScripts) do
+        local scriptBtn = Instance.new("TextButton")
+        scriptBtn.Size = UDim2.new(1, -10, 0, 40)
+        scriptBtn.Position = UDim2.new(0, 5, 0, (i - 1) * 45)
+        scriptBtn.BackgroundColor3 = themes[settings.theme].button
+        scriptBtn.Text = scriptData.name
+        scriptBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        scriptBtn.Font = Enum.Font.Gotham
+        scriptBtn.TextSize = 11
+        scriptBtn.TextTruncate = Enum.TextTruncate.AtEnd
+        scriptBtn.TextXAlignment = Enum.TextXAlignment.Left
+        scriptBtn.Parent = savedList
+        
+        local scriptBtnCorner = Instance.new("UICorner")
+        scriptBtnCorner.CornerRadius = UDim.new(0, 4)
+        scriptBtnCorner.Parent = scriptBtn
+        
+        local copyBtn = Instance.new("TextButton")
+        copyBtn.Size = UDim2.new(0, 35, 0, 25)
+        copyBtn.Position = UDim2.new(1, -85, 0, 7)
+        copyBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+        copyBtn.Text = "📋"
+        copyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        copyBtn.Font = Enum.Font.GothamBold
+        copyBtn.TextSize = 12
+        copyBtn.Parent = scriptBtn
+        
+        local copyBtnCorner = Instance.new("UICorner")
+        copyBtnCorner.CornerRadius = UDim.new(0, 3)
+        copyBtnCorner.Parent = copyBtn
+        
+        local deleteBtn = Instance.new("TextButton")
+        deleteBtn.Size = UDim2.new(0, 35, 0, 25)
+        deleteBtn.Position = UDim2.new(1, -45, 0, 7)
+        deleteBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        deleteBtn.Text = "×"
+        deleteBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        deleteBtn.Font = Enum.Font.GothamBold
+        deleteBtn.TextSize = 12
+        deleteBtn.Parent = scriptBtn
+        
+        local deleteBtnCorner = Instance.new("UICorner")
+        deleteBtnCorner.CornerRadius = UDim.new(0, 3)
+        deleteBtnCorner.Parent = deleteBtn
+        
+        scriptBtn.MouseButton1Click:Connect(function()
+            scriptBox.Text = scriptData.code
+            scriptsFrame.Visible = false
+        end)
+        
+        copyBtn.MouseButton1Click:Connect(function()
+            pcall(function()
+                setclipboard(scriptData.code)
+                updateStatus("Copied!")
+                statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+                print("Rovion Executor: Script '" .. scriptData.name .. "' copied to clipboard!")
+                spawn(function()
+                    wait(2)
+                    updateStatus("Ready")
+                end)
+            end)
+        end)
+        
+        deleteBtn.MouseButton1Click:Connect(function()
+            table.remove(savedScripts, i)
+            saveScriptsPermanently()
+            updateSavedScriptsList()
+        end)
+    end
+    
+    savedList.CanvasSize = UDim2.new(0, 0, 0, #savedScripts * 45)
+end
+
+-- Name dialog function
+local function createNameDialog(callback)
+    local dialogFrame = Instance.new("Frame")
+    dialogFrame.Size = UDim2.new(0, 280, 0, 120)
+    dialogFrame.Position = UDim2.new(0.5, -140, 0.5, -60)
+    dialogFrame.BackgroundColor3 = themes[settings.theme].main
+    dialogFrame.BorderSizePixel = 0
+    dialogFrame.Parent = gui
+    
+    local dialogCorner = Instance.new("UICorner")
+    dialogCorner.CornerRadius = UDim.new(0, 6)
+    dialogCorner.Parent = dialogFrame
+    
+    local dialogTitle = Instance.new("TextLabel")
+    dialogTitle.Size = UDim2.new(1, 0, 0, 30)
+    dialogTitle.BackgroundColor3 = themes[settings.theme].secondary
+    dialogTitle.Text = "Name Your Script"
+    dialogTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    dialogTitle.Font = Enum.Font.GothamBold
+    dialogTitle.TextSize = 12
+    dialogTitle.Parent = dialogFrame
+    
+    local dialogTitleCorner = Instance.new("UICorner")
+    dialogTitleCorner.CornerRadius = UDim.new(0, 6)
+    dialogTitleCorner.Parent = dialogTitle
+    
+    local nameBox = Instance.new("TextBox")
+    nameBox.Size = UDim2.new(1, -20, 0, 25)
+    nameBox.Position = UDim2.new(0, 10, 0, 40)
+    nameBox.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    nameBox.Text = "My Script"
+    nameBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+    nameBox.Font = Enum.Font.Gotham
+    nameBox.TextSize = 11
+    nameBox.Parent = dialogFrame
+    
+    local nameBoxCorner = Instance.new("UICorner")
+    nameBoxCorner.CornerRadius = UDim.new(0, 4)
+    nameBoxCorner.Parent = nameBox
+    
+    local saveDialogBtn = Instance.new("TextButton")
+    saveDialogBtn.Size = UDim2.new(0, 70, 0, 25)
+    saveDialogBtn.Position = UDim2.new(0, 10, 1, -35)
+    saveDialogBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+    saveDialogBtn.Text = "Save"
+    saveDialogBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    saveDialogBtn.Font = Enum.Font.GothamBold
+    saveDialogBtn.TextSize = 11
+    saveDialogBtn.Parent = dialogFrame
+    
+    local saveDialogCorner = Instance.new("UICorner")
+    saveDialogCorner.CornerRadius = UDim.new(0, 4)
+    saveDialogCorner.Parent = saveDialogBtn
+    
+    local cancelDialogBtn = Instance.new("TextButton")
+    cancelDialogBtn.Size = UDim2.new(0, 70, 0, 25)
+    cancelDialogBtn.Position = UDim2.new(1, -80, 1, -35)
+    cancelDialogBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+    cancelDialogBtn.Text = "Cancel"
+    cancelDialogBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    cancelDialogBtn.Font = Enum.Font.GothamBold
+    cancelDialogBtn.TextSize = 11
+    cancelDialogBtn.Parent = dialogFrame
+    
+    local cancelDialogCorner = Instance.new("UICorner")
+    cancelDialogCorner.CornerRadius = UDim.new(0, 4)
+    cancelDialogCorner.Parent = cancelDialogBtn
+    
+    saveDialogBtn.MouseButton1Click:Connect(function()
+        callback(nameBox.Text)
+        dialogFrame:Destroy()
+    end)
+    
+    cancelDialogBtn.MouseButton1Click:Connect(function()
+        dialogFrame:Destroy()
+    end)
+    
+    nameBox:CaptureFocus()
+end
+
+-- All button connections
+activateBtn.MouseButton1Click:Connect(function()
+    frame.Visible = not frame.Visible
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
+
+settingsBtn.MouseButton1Click:Connect(function()
+    settingsFrame.Visible = not settingsFrame.Visible
+end)
+
+scriptsCloseBtn.MouseButton1Click:Connect(function()
+    scriptsFrame.Visible = false
+end)
+
+builtInCloseBtn.MouseButton1Click:Connect(function()
+    builtInFrame.Visible = false
+end)
+
+builtInBtn.MouseButton1Click:Connect(function()
+    builtInFrame.Visible = not builtInFrame.Visible
+    updateBuiltInScriptsList()
+end)
+
+runBtn.MouseButton1Click:Connect(function()
+    local code = scriptBox.Text
+    if code and code ~= "" then
+        executeScript(code)
+    else
+        updateStatus("No Script!")
+        statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+        spawn(function()
+            wait(2)
+            updateStatus("Ready")
+            statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        end)
+    end
+end)
+
+clearBtn.MouseButton1Click:Connect(function()
+    scriptBox.Text = ""
+end)
+
+attachBtn.MouseButton1Click:Connect(function()
+    updateStatus("Attached!")
+    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    print("Rovion Executor: Attached to game!")
+    spawn(function()
+        wait(2)
+        updateStatus("Ready")
+    end)
+end)
+
+saveBtn.MouseButton1Click:Connect(function()
+    if scriptBox.Text and scriptBox.Text ~= "" then
+        createNameDialog(function(name)
+            table.insert(savedScripts, {
+                name = name,
+                code = scriptBox.Text
+            })
+            saveScriptsPermanently()
+            updateSavedScriptsList()
+            updateStatus("Saved!")
+            statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+            print("Rovion Executor: Script saved as '" .. name .. "'!")
+            spawn(function()
+                wait(2)
+                updateStatus("Ready")
+            end)
+        end)
+    else
+        updateStatus("No Script!")
+        statusLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+        spawn(function()
+            wait(2)
+            updateStatus("Ready")
+            statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        end)
+    end
+end)
+
+scriptsBtn.MouseButton1Click:Connect(function()
+    scriptsFrame.Visible = not scriptsFrame.Visible
+    updateSavedScriptsList()
+end)
+
+discordBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        setclipboard("https://discord.gg/Eda6wera")
+        updateStatus("Discord Copied!")
+        statusLabel.TextColor3 = Color3.fromRGB(88, 101, 242)
+        print("Rovion Executor: Discord link copied to clipboard!")
+        spawn(function()
+            wait(3)
+            updateStatus("Ready")
+            statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        end)
+    end)
+end)
+
+-- Background buttons
+applyBgBtn.MouseButton1Click:Connect(function()
+    settings.backgroundId = backgroundBox.Text
+    saveSettings()
+    updateBackground()
+    updateStatus("Background Applied!")
+    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    spawn(function()
+        wait(2)
+        updateStatus("Ready")
+    end)
+end)
+
+clearBgBtn.MouseButton1Click:Connect(function()
+    settings.backgroundId = ""
+    backgroundBox.Text = ""
+    saveSettings()
+    updateBackground()
+    updateStatus("Background Cleared!")
+    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+    spawn(function()
+        wait(2)
+        updateStatus("Ready")
+    end)
+end)
+
+-- Theme buttons
+grayBtn.MouseButton1Click:Connect(function()
+    updateTheme("Gray")
+end)
+
+redBtn.MouseButton1Click:Connect(function()
+    updateTheme("Red")
+end)
+
+blueBtn.MouseButton1Click:Connect(function()
+    updateTheme("Blue")
+end)
+
+-- Keyboard shortcuts
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.Escape then
+        if builtInFrame.Visible then
+            builtInFrame.Visible = false
+        elseif settingsFrame.Visible then
+            settingsFrame.Visible = false
+        elseif scriptsFrame.Visible then
+            scriptsFrame.Visible = false
+        elseif frame.Visible then
+            frame.Visible = false
+        end
+    elseif input.KeyCode == Enum.KeyCode.F9 then
+        frame.Visible
+        
+        -- Keyboard shortcuts (continued)
+        frame.Visible = not frame.Visible
+    end
+end)
+
+-- Auto-save functionality
+local autoSaveTimer = 0
+local autoSaveInterval = 30 -- seconds
+
+spawn(function()
+    while true do
+        wait(1)
+        autoSaveTimer = autoSaveTimer + 1
+        
+        if autoSaveTimer >= autoSaveInterval then
+            autoSaveTimer = 0
+            
+            -- Auto-save current script if it's not empty and different from default
+            if scriptBox.Text and scriptBox.Text ~= "" and scriptBox.Text ~= "-- Rovion Executor Mobile!\nprint(\"Hello World!\")" then
+                local hasAutoSave = false
+                for i, script in ipairs(savedScripts) do
+                    if script.name == "Auto-Save" then
+                        script.code = scriptBox.Text
+                        hasAutoSave = true
+                        break
+                    end
+                end
+                
+                if not hasAutoSave then
+                    table.insert(savedScripts, 1, {
+                        name = "Auto-Save",
+                        code = scriptBox.Text
+                    })
+                end
+                
+                saveScriptsPermanently()
+            end
+        end
+    end
+end)
+
+-- Periodic executor detection check
+spawn(function()
+    while true do
+        wait(5) -- Check every 5 seconds
+        if not detectedExecutor then
+            detectExecutor() -- Re-detect if lost
+        end
+        wait(5)
+    end
+end)
+
+-- Version label in sidebar
+local versionLabel = Instance.new("TextLabel")
+versionLabel.Size = UDim2.new(1, -10, 0, 15)
+versionLabel.Position = UDim2.new(0, 5, 1, -20)
+versionLabel.BackgroundTransparency = 1
+versionLabel.Text = "v2.3"
+versionLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+versionLabel.Font = Enum.Font.Gotham
+versionLabel.TextSize = 8
+versionLabel.TextXAlignment = Enum.TextXAlignment.Center
+versionLabel.Parent = sidebar
+
+-- Make frames draggable
+frame.Active = true
+frame.Draggable = true
+settingsFrame.Active = true
+settingsFrame.Draggable = true
+scriptsFrame.Active = true
+scriptsFrame.Draggable = true
+builtInFrame.Active = true
+builtInFrame.Draggable = true
+
+-- Initialize everything
+loadSettings()
+loadSavedScripts()
+updateSavedScriptsList()
+updateBuiltInScriptsList()
+updateBackground()
+updateTheme(settings.theme)
+
+-- Initial status
+updateStatus("Ready")
+
+-- Success messages
+print("🚀 Enhanced Rovion Executor v2.3 Loaded Successfully!")
+print("📁 New Features:")
+print("  ✅ Built-in Scripts Library with 6+ curated scripts")
+print("  ✅ Search functionality for built-in scripts")
+print("  ✅ Script categories (Utilities, Movement, Visual, etc.)")
+print("  ✅ Load and Execute buttons for quick access")
+print("  ✅ Custom background support (rbxassetid://)")
+print("  ✅ User rank system (Developer/Member)")
+print("  ✅ Enhanced loadstring compatibility")
+print("  ✅ Draggable activation button")
+print("  ✅ Persistent settings saving")
+print("  ✅ Executor detection with rank display")
+print("💡 Controls:")
+print("  - ESC: Close windows")
+print("  - F9: Toggle executor")
+print("  - Drag the circle button to move it")
+print("🔍 Executor detected: " .. detectExecutor())
+print("👤 Your rank: " .. getUserRank())
+print("🔗 Discord: https://discord.gg/Eda6wera")
